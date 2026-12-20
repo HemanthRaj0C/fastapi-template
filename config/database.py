@@ -18,7 +18,13 @@ DATABASE_URL = os.getenv("DATABASE_URL") or (
 # psycopg (v3) for postgresql:// URLs, and rejects the postgres:// scheme.
 DATABASE_URL = re.sub(r"^postgres(ql)?://", "postgresql+psycopg2://", DATABASE_URL)
 
-engine = create_engine(DATABASE_URL)
+engine = create_engine(
+    DATABASE_URL,
+    # Give up after 3s instead of hanging when the database is unreachable
+    connect_args={"connect_timeout": 3},
+    # Replace connections that went stale (e.g. after a database restart)
+    pool_pre_ping=True,
+)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 def get_db():

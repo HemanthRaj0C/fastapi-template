@@ -20,13 +20,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# A plain "def" (not "async def"): SQLAlchemy calls here are blocking, and
+# FastAPI runs sync endpoints in a worker thread, so a slow database can't
+# freeze the whole server.
 @app.get("/api/health")
-async def health_check():
+def health_check():
     database = False
     try:
-        db = SessionLocal()
-        db.execute(text("SELECT 1"))
-        db.close()
+        with SessionLocal() as db:
+            db.execute(text("SELECT 1"))
         database = True
     except Exception:
         pass
