@@ -4,9 +4,10 @@ from sqlalchemy import text
 from dotenv import load_dotenv
 import os
 
-from config.database import SessionLocal
-
+# Load .env before importing config, so the database settings are read from it
 load_dotenv()
+
+from config.database import SessionLocal  # noqa: E402
 
 app = FastAPI(title="FastAPI Backend with PostgreSQL")
 
