@@ -3,9 +3,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 import os
 
-from config.database import get_db
-
+# Load .env before importing config, so the database settings are read from it
 load_dotenv()
+
+from config.database import get_db  # noqa: E402
 
 app = FastAPI(title="FastAPI Backend with MongoDB")
 
